@@ -231,7 +231,6 @@
       if (_tg3) {
         try {
           _tg3.sendData(cmd);
-          setTimeout(() => { try { _tg3.close(); } catch (e) {} }, 300);
         } catch (e) {
           alert("خطا در ارسال: " + (e && e.message ? e.message : e));
         }
