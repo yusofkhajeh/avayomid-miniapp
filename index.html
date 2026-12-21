@@ -73,6 +73,11 @@
   </style>
 </head>
 <body>
+  <div class="wrap" id="tgNotice" style="display:none;">
+    <div class="card" style="background:#fef3c7;border-color:#f59e0b;">
+      <p style="margin:0;">⚠️ این mini app فقط داخل تلگرام کار می‌کند. در ربات دستور <b>/miniapp</b> را بفرستید.</p>
+    </div>
+  </div>
   <div class="wrap">
     <div class="card">
       <div class="user">
@@ -175,6 +180,9 @@
       tg.ready();
       tg.expand();
       document.body.style.background = (tg.themeParams && tg.themeParams.bg_color) || "#f5f7fb";
+    } else {
+      const notice = document.getElementById("tgNotice");
+      if (notice) notice.style.display = "block";
     }
 
     const firstName = user ? (user.first_name || "") : "";
@@ -195,7 +203,7 @@
         tg.sendData(cmd);
         tg.close();
       } else {
-        alert("در تلگرام باز کنید: " + cmd);
+        alert("برای اجرای دستور، mini app را از داخل تلگرام باز کنید. در ربات دستور /miniapp را بفرستید.");
       }
     }
 
