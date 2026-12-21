@@ -236,11 +236,13 @@
       const _tg3 = getTg();
       const initData = _tg3 ? (_tg3.initData || "") : "";
       let base = "";
+      let token = "";
       try {
         const params = new URLSearchParams(window.location.search);
         if (params.get("api")) base = params.get("api");
+        if (params.get("token")) token = params.get("token");
       } catch (e) {}
-      const url = base + "/api/miniapp/command?initData=" + encodeURIComponent(initData) + "&cmd=" + encodeURIComponent(cmd);
+      const url = base + "/api/miniapp/command?initData=" + encodeURIComponent(initData) + "&token=" + encodeURIComponent(token) + "&cmd=" + encodeURIComponent(cmd);
       if (resultEl) resultEl.textContent = "در حال اجرا...";
       try {
         const res = await fetch(url);
@@ -274,12 +276,14 @@
       const _tg4 = getTg();
       const initData = _tg4 ? (_tg4.initData || "") : "";
       let base = "";
+      let token = "";
       try {
         const params = new URLSearchParams(window.location.search);
         if (params.get("api")) base = params.get("api");
+        if (params.get("token")) token = params.get("token");
       } catch (e) {}
       if (!base) base = "";
-      const url = base + "/api/miniapp/data?initData=" + encodeURIComponent(initData);
+      const url = base + "/api/miniapp/data?initData=" + encodeURIComponent(initData) + "&token=" + encodeURIComponent(token);
       try {
         const res = await fetch(url);
         const data = await res.json();
