@@ -229,8 +229,12 @@
     function sendCommand(cmd) {
       const _tg3 = getTg();
       if (_tg3) {
-        _tg3.sendData(cmd);
-        _tg3.close();
+        try {
+          _tg3.sendData(cmd);
+          setTimeout(() => { try { _tg3.close(); } catch (e) {} }, 300);
+        } catch (e) {
+          alert("خطا در ارسال: " + (e && e.message ? e.message : e));
+        }
       } else {
         alert("برای اجرای دستور، mini app را از داخل تلگرام باز کنید. در ربات دستور /miniapp را بفرستید.");
       }
