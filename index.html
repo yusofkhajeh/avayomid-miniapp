@@ -6,87 +6,105 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>اوای امید - Mini App</title>
   <style>
-    :root { --bg:#f5f7fb; --card:#fff; --border:#e5e7eb; --text:#111827; --muted:#6b7280; --primary:#2563eb; }
+    :root { --bg:#f5f7fb; --card:#fff; --border:#e5e7eb; --text:#111827; --muted:#6b7280; --primary:#2563eb; --ok:#16a34a; }
     *{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
     .wrap{max-width:480px;margin:0 auto;padding:16px} .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
-    h2{margin:0 0 10px;font-size:16px} .row{display:flex;gap:8px;flex-wrap:wrap} .btn{flex:1;min-width:120px;padding:10px 12px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+    h2{margin:0 0 10px;font-size:16px} .row{display:flex;gap:8px;flex-wrap:wrap} .btn{flex:1;min-width:120px;padding:10px 12px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:14px;cursor:pointer}
     .btn.secondary{background:#e5e7eb;color:#111827} .muted{color:var(--muted);font-size:13px;margin:0}
     input{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:15px;margin-bottom:8px}
+    .status{font-size:13px;margin-top:8px;min-height:18px} .status.ok{color:var(--ok)}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
       <h2>اوای امید</h2>
-      <p class="muted">برای اجرای دستور، روی دکمه بزنید. دستور در چت ربات باز می‌شود؛ آن را ارسال کنید.</p>
+      <p class="muted" id="platform">در حال شناسایی پلتفرم...</p>
     </div>
     <div class="card">
       <h2>دستورات سریع</h2>
       <div class="row">
-        <a class="btn" href="https://t.me/Psy_Avayeomidbot?text=%2Fpanel">پنل</a>
-        <a class="btn secondary" href="https://t.me/Psy_Avayeomidbot?text=%2Ftoday">امروز</a>
+        <button class="btn" data-cmd="/panel">پنل</button>
+        <button class="btn secondary" data-cmd="/today">امروز</button>
       </div>
       <div class="row">
-        <a class="btn secondary" href="https://t.me/Psy_Avayeomidbot?text=%2Fpayments">پرداخت‌ها</a>
-        <a class="btn secondary" href="https://t.me/Psy_Avayeomidbot?text=%2Fquestions">سؤالات</a>
+        <button class="btn secondary" data-cmd="/payments">پرداخت‌ها</button>
+        <button class="btn secondary" data-cmd="/questions">سؤالات</button>
       </div>
       <div class="row">
-        <a class="btn secondary" href="https://t.me/Psy_Avayeomidbot?text=%2Fstats">آمار</a>
-        <a class="btn secondary" href="https://t.me/Psy_Avayeomidbot?text=%2Fgroups">گروه‌ها</a>
+        <button class="btn secondary" data-cmd="/stats">آمار</button>
+        <button class="btn secondary" data-cmd="/groups">گروه‌ها</button>
       </div>
       <div class="row">
-        <a class="btn secondary" href="https://t.me/Psy_Avayeomidbot?text=%2Fid">آیدی من</a>
-        <a class="btn secondary" href="https://t.me/Psy_Avayeomidbot?text=%2Fhelp">راهنما</a>
+        <button class="btn secondary" data-cmd="/id">آیدی من</button>
+        <button class="btn secondary" data-cmd="/help">راهنما</button>
       </div>
     </div>
     <div class="card">
       <h2>اجرای دستور</h2>
       <input id="cmdInput" type="text" placeholder="مثال: /panel" />
-      <a class="btn" id="btnRun" href="#">اجرا</a>
+      <button class="btn" id="btnRun">اجرا</button>
+      <div class="status" id="status"></div>
     </div>
   </div>
   <script>
+    var BOT = "Psy_Avayeomidbot";
     function getTg() { return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null; }
     var tg = getTg();
     if (tg) { tg.ready(); tg.expand(); }
 
+    var platformEl = document.getElementById("platform");
+    if (platformEl) {
+      platformEl.textContent = tg ? "تلگرام شناسایی شد." : "مرورگر عادی (بدون Telegram.WebApp).";
+    }
+
+    function setStatus(msg, ok) {
+      var el = document.getElementById("status");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "status" + (ok ? " ok" : "");
+    }
+
+    function deepLink(cmd) {
+      return "https://t.me/" + BOT + "?text=" + encodeURIComponent(cmd);
+    }
+
     function sendCommand(cmd) {
       var t = getTg();
       if (t) {
-        try { t.sendData(cmd); return; } catch (e) {}
+        // Try auto-send via sendData (works only from Menu button)
+        try {
+          t.sendData(cmd);
+          setStatus("دستور ارسال شد.", true);
+          return;
+        } catch (e) {}
+        // Fallback: open chat with pre-filled command
+        try {
+          t.openTelegramLink(deepLink(cmd));
+          setStatus("چت باز شد. دکمهٔ ارسال را بزنید.", false);
+          return;
+        } catch (e) {}
       }
-      // Fallback: open chat with pre-filled command
-      var url = "https://t.me/Psy_Avayeomidbot?text=" + encodeURIComponent(cmd);
-      if (t) { try { t.openTelegramLink(url); return; } catch (e) {} }
-      window.location.href = url;
+      // No Telegram context: navigate directly
+      window.location.href = deepLink(cmd);
+      setStatus("در حال باز کردن چت...", false);
     }
+
+    document.querySelectorAll("[data-cmd]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        sendCommand(btn.getAttribute("data-cmd"));
+      });
+    });
 
     var runBtn = document.getElementById("btnRun");
     if (runBtn) {
-      runBtn.addEventListener("click", function(e) {
-        e.preventDefault();
+      runBtn.addEventListener("click", function() {
         var input = document.getElementById("cmdInput");
         var value = input ? input.value.trim() : "";
         if (value) sendCommand(value);
+        else setStatus("دستور را وارد کنید.", false);
       });
     }
-
-    // Make quick buttons also try sendData first
-    document.querySelectorAll("a.btn").forEach(function(a) {
-      a.addEventListener("click", function(e) {
-        var href = a.getAttribute("href") || "";
-        var m = href.match(/text=(.+)$/);
-        if (m) {
-          var cmd = decodeURIComponent(m[1]);
-          var t = getTg();
-          if (t) {
-            e.preventDefault();
-            try { t.sendData(cmd); return; } catch (ex) {}
-            try { t.openTelegramLink(href); return; } catch (ex) {}
-          }
-        }
-      });
-    });
   </script>
 </body>
 </html>
