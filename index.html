@@ -189,21 +189,28 @@
   </div>
 
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+    function getTg() { return (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null; }
+    const tg = getTg();
+    const _tg = getTg();
+    const user = (_tg && _tg.initDataUnsafe && _tg.initDataUnsafe.user) || null;
 
     function setText(id, value) {
       const el = document.getElementById(id);
       if (el) el.textContent = value || "-";
     }
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      document.body.style.background = (tg.themeParams && tg.themeParams.bg_color) || "#f5f7fb";
+    const _tg2 = getTg();
+    if (_tg2) {
+      _tg2.ready();
+      _tg2.expand();
+      document.body.style.background = (_tg2.themeParams && _tg2.themeParams.bg_color) || "#f5f7fb";
     } else {
-      const notice = document.getElementById("tgNotice");
-      if (notice) notice.style.display = "block";
+      setTimeout(() => {
+        if (!getTg()) {
+          const notice = document.getElementById("tgNotice");
+          if (notice) notice.style.display = "block";
+        }
+      }, 1000);
     }
 
     const firstName = user ? (user.first_name || "") : "";
@@ -220,9 +227,10 @@
     if (avatar) avatar.textContent = (firstName || "?").charAt(0);
 
     function sendCommand(cmd) {
-      if (tg) {
-        tg.sendData(cmd);
-        tg.close();
+      const _tg3 = getTg();
+      if (_tg3) {
+        _tg3.sendData(cmd);
+        _tg3.close();
       } else {
         alert("برای اجرای دستور، mini app را از داخل تلگرام باز کنید. در ربات دستور /miniapp را بفرستید.");
       }
@@ -243,7 +251,8 @@
 
     async function loadDashboard() {
       const status = document.getElementById("dashStatus");
-      const initData = tg ? (tg.initData || "") : "";
+      const _tg4 = getTg();
+      const initData = _tg4 ? (_tg4.initData || "") : "";
       let base = "";
       try {
         const params = new URLSearchParams(window.location.search);
