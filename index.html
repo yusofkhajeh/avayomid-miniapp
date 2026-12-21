@@ -182,6 +182,11 @@
     </div>
 
     <div class="card">
+      <h2>نتیجهٔ آخرین دستور</h2>
+      <pre id="cmdResult" style="white-space:pre-wrap;word-break:break-word;margin:0;font-size:13px;">-</pre>
+    </div>
+
+    <div class="card">
       <p class="muted">
         با کلیک روی هر دکمه، دستور مربوطه در ربات اجرا می‌شود.
       </p>
@@ -226,16 +231,28 @@
     const avatar = document.getElementById("avatar");
     if (avatar) avatar.textContent = (firstName || "?").charAt(0);
 
-    function sendCommand(cmd) {
+    async function sendCommand(cmd) {
+      const resultEl = document.getElementById("cmdResult");
       const _tg3 = getTg();
-      if (_tg3) {
-        try {
-          _tg3.sendData(cmd);
-        } catch (e) {
-          alert("دستور ارسال نشد. mini app را از دکمهٔ Menu (پایین صفحه) باز کنید، نه از دکمهٔ داخل چت.");
-        }
-      } else {
-        alert("برای اجرای دستور، mini app را از داخل تلگرام باز کنید. در ربات دستور /miniapp را بفرستید.");
+      const initData = _tg3 ? (_tg3.initData || "") : "";
+      let base = "";
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("api")) base = params.get("api");
+      } catch (e) {}
+      const url = base + "/api/miniapp/command?initData=" + encodeURIComponent(initData) + "&cmd=" + encodeURIComponent(cmd);
+      if (resultEl) resultEl.textContent = "در حال اجرا...";
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "failed");
+        const msgs = data.messages || [];
+        if (resultEl) resultEl.textContent = msgs.length ? msgs.join("
+
+") : "انجام شد.";
+      } catch (e) {
+        if (resultEl) resultEl.textContent = "خطا: " + (e && e.message ? e.message : e);
+        alert("دستور اجرا نشد. mini app را از داخل تلگرام باز کنید.");
       }
     }
 
