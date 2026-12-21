@@ -9,39 +9,40 @@
     :root { --bg:#f5f7fb; --card:#fff; --border:#e5e7eb; --text:#111827; --muted:#6b7280; --primary:#2563eb; }
     *{box-sizing:border-box} body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
     .wrap{max-width:480px;margin:0 auto;padding:16px} .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
-    h2{margin:0 0 10px;font-size:16px} .row{display:flex;gap:8px;flex-wrap:wrap} .btn{flex:1;min-width:120px;padding:10px 12px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:14px;cursor:pointer}
+    h2{margin:0 0 10px;font-size:16px} .row{display:flex;gap:8px;flex-wrap:wrap} .btn{flex:1;min-width:120px;padding:10px 12px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
     .btn.secondary{background:#e5e7eb;color:#111827} .muted{color:var(--muted);font-size:13px;margin:0}
+    input{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:15px;margin-bottom:8px}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
       <h2>اوای امید</h2>
-      <p class="muted">برای اجرای دستور، mini app را از دکمهٔ Menu (پایین صفحه) باز کنید.</p>
+      <p class="muted">برای اجرای دستور، روی دکمه بزنید. دستور در چت ربات باز می‌شود؛ آن را ارسال کنید.</p>
     </div>
     <div class="card">
       <h2>دستورات سریع</h2>
       <div class="row">
-        <button class="btn" data-cmd="/panel">پنل</button>
-        <button class="btn secondary" data-cmd="/today">امروز</button>
+        <a class="btn" href="https://t.me/avayomidbot?text=%2Fpanel">پنل</a>
+        <a class="btn secondary" href="https://t.me/avayomidbot?text=%2Ftoday">امروز</a>
       </div>
       <div class="row">
-        <button class="btn secondary" data-cmd="/payments">پرداخت‌ها</button>
-        <button class="btn secondary" data-cmd="/questions">سؤالات</button>
+        <a class="btn secondary" href="https://t.me/avayomidbot?text=%2Fpayments">پرداخت‌ها</a>
+        <a class="btn secondary" href="https://t.me/avayomidbot?text=%2Fquestions">سؤالات</a>
       </div>
       <div class="row">
-        <button class="btn secondary" data-cmd="/stats">آمار</button>
-        <button class="btn secondary" data-cmd="/groups">گروه‌ها</button>
+        <a class="btn secondary" href="https://t.me/avayomidbot?text=%2Fstats">آمار</a>
+        <a class="btn secondary" href="https://t.me/avayomidbot?text=%2Fgroups">گروه‌ها</a>
       </div>
       <div class="row">
-        <button class="btn secondary" data-cmd="/id">آیدی من</button>
-        <button class="btn secondary" data-cmd="/help">راهنما</button>
+        <a class="btn secondary" href="https://t.me/avayomidbot?text=%2Fid">آیدی من</a>
+        <a class="btn secondary" href="https://t.me/avayomidbot?text=%2Fhelp">راهنما</a>
       </div>
     </div>
     <div class="card">
       <h2>اجرای دستور</h2>
-      <input id="cmdInput" type="text" placeholder="مثال: /panel" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:15px;" />
-      <button class="btn" id="btnRun">اجرا</button>
+      <input id="cmdInput" type="text" placeholder="مثال: /panel" />
+      <a class="btn" id="btnRun" href="#">اجرا</a>
     </div>
   </div>
   <script>
@@ -52,24 +53,40 @@
     function sendCommand(cmd) {
       var t = getTg();
       if (t) {
-        try { t.sendData(cmd); } catch (e) { alert("خطا: " + e.message); }
-      } else {
-        alert("mini app را از دکمهٔ Menu (پایین صفحه) باز کنید، نه از مرورگر.");
+        try { t.sendData(cmd); return; } catch (e) {}
       }
+      // Fallback: open chat with pre-filled command
+      var url = "https://t.me/avayomidbot?text=" + encodeURIComponent(cmd);
+      if (t) { try { t.openTelegramLink(url); return; } catch (e) {} }
+      window.location.href = url;
     }
-
-    document.querySelectorAll("[data-cmd]").forEach(function(btn) {
-      btn.addEventListener("click", function() { sendCommand(btn.getAttribute("data-cmd")); });
-    });
 
     var runBtn = document.getElementById("btnRun");
     if (runBtn) {
-      runBtn.addEventListener("click", function() {
+      runBtn.addEventListener("click", function(e) {
+        e.preventDefault();
         var input = document.getElementById("cmdInput");
         var value = input ? input.value.trim() : "";
         if (value) sendCommand(value);
       });
     }
+
+    // Make quick buttons also try sendData first
+    document.querySelectorAll("a.btn").forEach(function(a) {
+      a.addEventListener("click", function(e) {
+        var href = a.getAttribute("href") || "";
+        var m = href.match(/text=(.+)$/);
+        if (m) {
+          var cmd = decodeURIComponent(m[1]);
+          var t = getTg();
+          if (t) {
+            e.preventDefault();
+            try { t.sendData(cmd); return; } catch (ex) {}
+            try { t.openTelegramLink(href); return; } catch (ex) {}
+          }
+        }
+      });
+    });
   </script>
 </body>
 </html>
