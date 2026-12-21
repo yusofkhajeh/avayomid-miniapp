@@ -136,6 +136,19 @@
           <button class="btn secondary" data-cmd="/id">آیدی من</button>
         </div>
       </div>
+
+      <div class="card" id="adminDataCard" style="display:none;">
+        <h2>داده‌های زنده</h2>
+        <h3>گروه‌های فعال</h3>
+        <ul class="list" id="adminGroups"></ul>
+        <h3>سؤالات باز</h3>
+        <ul class="list" id="adminQuestions"></ul>
+        <h3>پرداخت‌های در انتظار</h3>
+        <ul class="list" id="adminPayments"></ul>
+      </div>
+      <div class="card" id="adminNoAccess" style="display:none;">
+        <p class="muted">این بخش فقط برای مدیران است.</p>
+      </div>
     </div>
 
     <div class="card">
@@ -230,6 +243,24 @@
         setText("statQuestions", data.stats.open_questions);
         setText("statPayments", data.stats.pending_payments);
         setText("statAdmin", data.is_admin ? "ادمین" : "کاربر");
+        const adminCard = document.getElementById("adminDataCard");
+        const noAccess = document.getElementById("adminNoAccess");
+        if (data.is_admin) {
+          if (adminCard) adminCard.style.display = "block";
+          if (noAccess) noAccess.style.display = "none";
+          const groups = (data.admin_data && data.admin_data.groups) || [];
+          const questions = (data.admin_data && data.admin_data.questions) || [];
+          const payments = (data.admin_data && data.admin_data.payments) || [];
+          const gEl = document.getElementById("adminGroups");
+          const qEl = document.getElementById("adminQuestions");
+          const pEl = document.getElementById("adminPayments");
+          if (gEl) gEl.innerHTML = groups.length ? groups.map(g => `<li><span>${g.title}</span><span class="muted">${g.id}</span></li>`).join("") : "<li><span class='muted'>گروهی ثبت نشده</span></li>";
+          if (qEl) qEl.innerHTML = questions.length ? questions.map(q => `<li><span>#${q.id} ${q.preview}</span><span class="badge">${q.category}</span></li>`).join("") : "<li><span class='muted'>سؤال بازی نیست</span></li>";
+          if (pEl) pEl.innerHTML = payments.length ? payments.map(p => `<li><span>#${p.id} ${p.title}</span><span class="muted">${p.amount}</span></li>`).join("") : "<li><span class='muted'>پرداخت در انتظاری نیست</span></li>";
+        } else {
+          if (adminCard) adminCard.style.display = "none";
+          if (noAccess) noAccess.style.display = "block";
+        }
         if (status) status.textContent = "اطلاعات به‌روز شد.";
       } catch (e) {
         if (status) status.textContent = "دریافت اطلاعات ناموفق بود (mini app را از آدرس ربات باز کنید).";
