@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>اوای امید - Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", "Tahoma", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    p { margin: 6px 0; line-height: 1.6; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn.secondary { background: #e5e7eb; color: #1f2937; }
+    .btn.danger { background: #dc2626; }
+    .row { display: flex; gap: 8px; }
+    .row .btn { flex: 1; }
+    .user { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: #dbeafe; display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: #1d4ed8;
+    }
+    .list { list-style: none; padding: 0; margin: 0; }
+    .list li {
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .list li:last-child { border-bottom: none; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab {
+      flex: 1; padding: 10px; border: 1px solid var(--border);
+      border-radius: 10px; background: #fff; cursor: pointer; text-align: center;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .section { display: none; }
+    .section.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="user">
+        <div class="avatar" id="avatar">؟</div>
+        <div>
+          <h1 id="title">اوای امید</h1>
+          <p class="muted" id="subtitle">در حال بارگذاری...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="user">کاربر</div>
+      <div class="tab" data-tab="admin">ادمین</div>
+    </div>
+
+    <div id="tab-user" class="section active">
+      <div class="card">
+        <h2>دسترسی سریع کاربر</h2>
+        <div class="row">
+          <button class="btn" data-cmd="/start">شروع</button>
+          <button class="btn secondary" data-cmd="/help">راهنما</button>
+        </div>
+        <div class="row">
+          <button class="btn secondary" data-cmd="/tip">نکتهٔ امروز</button>
+          <button class="btn secondary" data-cmd="/payments">پرداخت‌های من</button>
+        </div>
+        <div class="row">
+          <button class="btn secondary" data-cmd="/questions">سؤالات</button>
+          <button class="btn secondary" data-cmd="/consult">مشاوره</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-admin" class="section">
+      <div class="card">
+        <h2>پنل ادمین</h2>
+        <div class="row">
+          <button class="btn" data-cmd="/panel">پنل</button>
+          <button class="btn secondary" data-cmd="/today">امروز</button>
+        </div>
+        <div class="row">
+          <button class="btn secondary" data-cmd="/payments">پرداخت‌ها</button>
+          <button class="btn secondary" data-cmd="/questions">سؤالات</button>
+        </div>
+        <div class="row">
+          <button class="btn secondary" data-cmd="/stats">آمار</button>
+          <button class="btn secondary" data-cmd="/analytics">گزارش</button>
+        </div>
+        <div class="row">
+          <button class="btn secondary" data-cmd="/groups">گروه‌ها</button>
+          <button class="btn secondary" data-cmd="/health">سلامت</button>
+        </div>
+        <div class="row">
+          <button class="btn secondary" data-cmd="/admins">مدیران</button>
+          <button class="btn secondary" data-cmd="/id">آیدی من</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>اطلاعات کاربر</h2>
+      <ul class="list">
+        <li><span>نام</span><span id="firstName">-</span></li>
+        <li><span>نام کاربری</span><span id="username">-</span></li>
+        <li><span>آیدی</span><span id="userId">-</span></li>
+        <li><span>پلتفرم</span><span id="platform">-</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>داشبورد</h2>
+      <ul class="list" id="dashboard">
+        <li><span>کاربران</span><span id="statUsers">-</span></li>
+        <li><span>گروه‌ها</span><span id="statGroups">-</span></li>
+        <li><span>سؤالات باز</span><span id="statQuestions">-</span></li>
+        <li><span>پرداخت‌های در انتظار</span><span id="statPayments">-</span></li>
+        <li><span>وضعیت</span><span id="statAdmin">-</span></li>
+      </ul>
+      <p class="muted" id="dashStatus">در حال دریافت اطلاعات...</p>
+    </div>
+
+    <div class="card">
+      <p class="muted">
+        با کلیک روی هر دکمه، دستور مربوطه در ربات اجرا می‌شود.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value || "-";
+    }
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      document.body.style.background = (tg.themeParams && tg.themeParams.bg_color) || "#f5f7fb";
+    }
+
+    const firstName = user ? (user.first_name || "") : "";
+    const username = user ? (user.username ? "@" + user.username : "-") : "-";
+    const userId = user ? user.id : "-";
+    const platform = tg ? "تلگرام" : "مرورگر";
+
+    setText("firstName", firstName || "-");
+    setText("username", username);
+    setText("userId", userId);
+    setText("platform", platform);
+    setText("subtitle", user ? ("سلام " + (firstName || "کاربر")) : "خوش آمدید");
+    const avatar = document.getElementById("avatar");
+    if (avatar) avatar.textContent = (firstName || "?").charAt(0);
+
+    function sendCommand(cmd) {
+      if (tg) {
+        tg.sendData(cmd);
+        tg.close();
+      } else {
+        alert("در تلگرام باز کنید: " + cmd);
+      }
+    }
+
+    document.querySelectorAll("[data-cmd]").forEach((btn) => {
+      btn.addEventListener("click", () => sendCommand(btn.getAttribute("data-cmd")));
+    });
+
+    async function loadDashboard() {
+      const status = document.getElementById("dashStatus");
+      const initData = tg ? (tg.initData || "") : "";
+      let base = "";
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("api")) base = params.get("api");
+      } catch (e) {}
+      if (!base) base = "";
+      const url = base + "/api/miniapp/data?initData=" + encodeURIComponent(initData);
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "failed");
+        setText("statUsers", data.stats.users);
+        setText("statGroups", data.stats.groups);
+        setText("statQuestions", data.stats.open_questions);
+        setText("statPayments", data.stats.pending_payments);
+        setText("statAdmin", data.is_admin ? "ادمین" : "کاربر");
+        if (status) status.textContent = "اطلاعات به‌روز شد.";
+      } catch (e) {
+        if (status) status.textContent = "دریافت اطلاعات ناموفق بود (mini app را از آدرس ربات باز کنید).";
+      }
+    }
+    loadDashboard();
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const name = tab.getAttribute("data-tab");
+        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+        document.getElementById("tab-" + name).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
