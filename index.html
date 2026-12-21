@@ -174,6 +174,13 @@
     </div>
 
     <div class="card">
+      <h2>اجرای دستور</h2>
+      <p class="muted">هر دستور یا جملهٔ طبیعی را بنویسید و اجرا کنید.</p>
+      <input id="cmdInput" type="text" placeholder="مثال: /panel یا لیست گروه‌ها" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:15px;" />
+      <button class="btn" id="btnRun">اجرا</button>
+    </div>
+
+    <div class="card">
       <p class="muted">
         با کلیک روی هر دکمه، دستور مربوطه در ربات اجرا می‌شود.
       </p>
@@ -223,6 +230,15 @@
     document.querySelectorAll("[data-cmd]").forEach((btn) => {
       btn.addEventListener("click", () => sendCommand(btn.getAttribute("data-cmd")));
     });
+
+    const runBtn = document.getElementById("btnRun");
+    if (runBtn) {
+      runBtn.addEventListener("click", () => {
+        const input = document.getElementById("cmdInput");
+        const value = input ? input.value.trim() : "";
+        if (value) sendCommand(value);
+      });
+    }
 
     async function loadDashboard() {
       const status = document.getElementById("dashStatus");
