@@ -22,6 +22,10 @@
       <p class="muted" id="platform">در حال شناسایی پلتفرم...</p>
     </div>
     <div class="card">
+      <h2>⚠️ در حال ساخت</h2>
+      <p class="muted">این بخش در حال آماده‌سازی است. لطفاً بعداً تلاش کنید.</p>
+    </div>
+    <div class="card">
       <h2>دستورات سریع</h2>
       <div class="row">
         <button class="btn" data-cmd="/panel">پنل</button>
@@ -70,24 +74,7 @@
     }
 
     function sendCommand(cmd) {
-      var t = getTg();
-      if (t) {
-        // Try auto-send via sendData (works only from Menu button)
-        try {
-          t.sendData(cmd);
-          setStatus("دستور ارسال شد.", true);
-          return;
-        } catch (e) {}
-        // Fallback: open chat with pre-filled command
-        try {
-          t.openTelegramLink(deepLink(cmd));
-          setStatus("چت باز شد. دکمهٔ ارسال را بزنید.", false);
-          return;
-        } catch (e) {}
-      }
-      // No Telegram context: navigate directly
-      window.location.href = deepLink(cmd);
-      setStatus("در حال باز کردن چت...", false);
+      setStatus("در حال ساخت...", false);
     }
 
     document.querySelectorAll("[data-cmd]").forEach(function(btn) {
